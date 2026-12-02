@@ -12,10 +12,6 @@ jobs:
     name: Compilar Caricatura Maluca
     runs-on: ubuntu-latest
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
@@ -26,23 +22,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Aceitar licenças Android
-        run: |
-          yes | sdkmanager --licenses || true
-
-      - name: Instalar Android SDK 35
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
       - name: Verificar SDK
         run: |
-          sdkmanager --list_installed
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
 
       - name: Compilar APK
         working-directory: android
